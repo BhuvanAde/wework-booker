@@ -414,6 +414,12 @@ body {
   background: var(--status-warning-bg);
 }
 
+.calendar-day.saturday.selected {
+  background: var(--color-brand-primary);
+  color: white;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
+}
+
 /* Selection Info */
 .selection-info {
   display: flex;

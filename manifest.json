@@ -5,8 +5,8 @@
   "description": "Bulk book WeWork desk spaces with an intuitive calendar interface",
   "permissions": [
     "storage",
-    "activeTab",
-    "notifications"
+    "notifications",
+    "alarms"
   ],
   "host_permissions": [
     "https://members.wework.com/*"

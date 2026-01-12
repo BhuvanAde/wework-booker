@@ -113,6 +113,7 @@ function App() {
                     onBook={bulkBook}
                     progress={progress}
                     onResetProgress={resetProgress}
+                    onUpdateSettings={updateSettings}
                   />
                 )}
                 {activeTab === 'bookings' && (

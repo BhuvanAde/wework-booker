@@ -24,6 +24,7 @@ interface BookingPageProps {
     ) => Promise<any>
     progress: BulkBookingProgress
     onResetProgress: () => void
+    onUpdateSettings: (settings: UserPreferences) => Promise<void>
 }
 
 export function BookingPage({
@@ -34,6 +35,7 @@ export function BookingPage({
     onBook,
     progress,
     onResetProgress,
+    onUpdateSettings,
 }: BookingPageProps) {
     const [selectedDates, setSelectedDates] = useState<Date[]>([])
     const [selectedLocation, setSelectedLocation] = useState<Location | null>(
@@ -76,11 +78,28 @@ export function BookingPage({
         )
     }
 
+    const toggleReminders = async () => {
+        await onUpdateSettings({
+            ...settings,
+            enableReminders: !settings.enableReminders
+        })
+    }
+
     const canBook = isAuthenticated &&
         !isExpired &&
         selectedDates.length > 0 &&
         selectedLocation &&
         !progress.isRunning
+
+    // Check if any selected dates are already booked
+    const hasBookedDates = selectedDates.some(date =>
+        bookings.some(b => {
+            const bookingDate = new Date(b.date)
+            return date.getDate() === bookingDate.getDate() &&
+                date.getMonth() === bookingDate.getMonth() &&
+                date.getFullYear() === bookingDate.getFullYear()
+        })
+    )
 
     // Show progress if running or has results
     if (progress.isRunning || progress.results.length > 0) {
@@ -126,26 +145,50 @@ export function BookingPage({
                         onChange={setBookingTimes}
                     />
 
-                    <div className="toggle-wrapper" style={{ marginTop: 12 }}>
-                        <span className="toggle-label">Skip Sundays</span>
-                        <div
-                            className={`toggle ${skipSundays ? 'active' : ''}`}
-                            onClick={() => setSkipSundays(!skipSundays)}
-                        >
-                            <div className="toggle-handle" />
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
+                        <div className="toggle-wrapper">
+                            <span className="toggle-label">Skip Sundays</span>
+                            <div
+                                className={`toggle ${skipSundays ? 'active' : ''}`}
+                                onClick={() => setSkipSundays(!skipSundays)}
+                            >
+                                <div className="toggle-handle" />
+                            </div>
+                        </div>
+
+                        <div className="toggle-wrapper">
+                            <span className="toggle-label">Set Reminder</span>
+                            <div
+                                className={`toggle ${settings.enableReminders ? 'active' : ''}`}
+                                onClick={toggleReminders}
+                            >
+                                <div className="toggle-handle" />
+                            </div>
                         </div>
                     </div>
+
                 </div>
             </div>
 
             <div className="booking-footer">
+                {/* Temporary Test Button */}
+                <button
+                    className="btn btn-secondary btn-sm"
+                    style={{ marginBottom: 8, width: '100%' }}
+                    onClick={() => {
+                        chrome.runtime.sendMessage({ type: 'TEST_NOTIFICATION' })
+                    }}
+                >
+                    🔔 Test Notification
+                </button>
+
                 <button
                     className="btn btn-primary"
                     onClick={handleBook}
                     disabled={!canBook}
                 >
                     <Zap size={16} />
-                    Book {selectedDates.length} Date{selectedDates.length !== 1 ? 's' : ''}
+                    {hasBookedDates ? 'Book Again' : `Book ${selectedDates.length} Date${selectedDates.length !== 1 ? 's' : ''}`}
                 </button>
             </div>
         </div>

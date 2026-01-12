@@ -87,6 +87,7 @@ export interface UserPreferences {
     skipSundays: boolean
     defaultSpaceType: number
     delayBetweenBookings: number // milliseconds
+    enableReminders: boolean
 }
 
 // Auth state
@@ -125,6 +126,7 @@ export type MessageType =
     | 'CANCEL_BOOKING'
     | 'TOKEN_EXPIRED'
     | 'CHECK_AUTH'
+    | 'TEST_NOTIFICATION'
 
 export interface ChromeMessage {
     type: MessageType
@@ -173,4 +175,5 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
     skipSundays: true,
     defaultSpaceType: 4,
     delayBetweenBookings: 2000,
+    enableReminders: false,
 }
